@@ -1,0 +1,128 @@
+# llms.yaml
+# LLM model definitions and fallback options
+#
+# This file defines all available LLM models with their capabilities, parameters,
+# error patterns, and usage limit handling for the agent commander system.
+#
+# STRUCTURE:
+# - id: Unique identifier for the LLM model
+# - name: Human-readable name
+# - provider: LLM provider (claude, gemini, etc.)
+# - model: Specific model name/version
+# - fallback: Fallback model for internal switching (Claude only)
+#
+# PARAMETERS:
+# - param_required: Required parameter flag (e.g., "-p" for prompt)
+# - param_continue: Session continuity flag (Claude only: "-c")
+# - param_fallback: Internal fallback parameter template
+# - param_output_json: JSON output format flag (Claude only)
+# - param_ouput_stream: Stream output format flag (Claude only)
+# - param_yolo_mode: Skip permissions/confirmations flag
+#
+# ERROR HANDLING:
+# - error_patterns: Dictionary of error detection patterns
+#   - usage_limit: Pattern to detect usage limit errors
+#   - time_limit: Pattern to detect time window limits (Claude)
+#   - window_timeout: Pattern for execution timeouts (Claude)
+#   - rate_limit: Pattern for API rate limiting
+#   - api_error: General API error pattern
+#
+# USAGE LIMITS:
+# - usage_limit_reset: Fixed reset time (Gemini: "12:00:00" for midnight)
+# - usage_limit_pattern: Regex to extract dynamic reset time (Claude: "[0-9]{1,2}[ap]m")
+# - wait_on_limit: Boolean to enable automatic waiting on usage limits
+#
+# CAPABILITIES:
+# - suport_inline_fallback: Boolean for internal fallback support (Claude only)
+# - param_output_json: null if JSON output not supported (Gemini limitation)
+# - param_ouput_stream: null if streaming not supported (Gemini limitation)
+#
+# PROVIDER DIFFERENCES:
+# Claude:
+#   - Supports 4 output formats: plain text, JSON, stream JSON, partial stream JSON
+#   - Has session continuity with "-c" flag
+#   - Internal fallback support with "--fallback" parameter
+#   - Dynamic usage limit reset times extracted from error messages
+#   - Error detection via JSON "is_error" field and plain text patterns
+#
+# Gemini:
+#   - Plain text output only (no JSON or streaming support)
+#   - No session continuity (each execution independent)
+#   - External fallback only (handled by refiner)
+#   - Fixed usage limit reset at midnight (12:00:00 AM)
+#   - Error detection via plain text pattern matching only
+
+llms:
+  # --- Gemini Models ---
+  - id: "gemini-01p"
+    name: "Gemini Pro"
+    provider: "gemini"
+    model: "gemini-2.5-pro"
+    param_yolo_mode: "--yolo"
+    # Output formats
+    param_output_json: null  # Not supported
+    param_ouput_stream: null  # Not supported
+    # Error patterns
+    error_patterns:
+      usage_limit: "reached.*usage limit"
+      rate_limit: "rate limit"
+    # Usage limits and reset times
+    usage_limit_reset: "12:00:00"  # Resets at midnight (12 AM)
+    wait_on_limit: true
+    
+  - id: "gemini-02f"
+    name: "Gemini Flash"  
+    provider: "gemini"
+    model: "gemini-2.5-flash"
+    param_required: "-p"
+    param_yolo_mode: "--yolo"
+    # Output formats
+    param_output_json: null  # Not supported
+    param_ouput_stream: null  # Not supported
+    # Error patterns
+    error_patterns:
+      usage_limit: "reached.*usage limit"
+      rate_limit: "rate limit"
+    # Usage limits and reset times
+    usage_limit_reset: "12:00:00"  # Resets at midnight (12 AM)
+    wait_on_limit: true
+
+  # --- Claude Models ---
+  - id: "claude-01s"
+    name: "Claude Sonnet"
+    provider: "claude" 
+    model: "sonnet"
+    fallback: "haiku"
+    param_required: "-p"
+    param_continue: "-c"
+    param_fallback: "--fallback ${model}"
+    param_output_json: "--output-format json"
+    param_ouput_stream: "--output-format stream-json --verbose --include-partial-messages"
+    param_yolo_mode: "--dangerously-skip-permissions"
+    suport_inline_fallback: true
+    # Error patterns
+    error_patterns:
+      time_limit: "5-hour limit reached ∙ resets"
+      window_timeout: "Time reach window"
+      api_error: "API error"
+    # Usage limits and reset times
+    usage_limit_pattern: "[0-9]{1,2}[ap]m"  # Extracts reset time like "1am", "5pm"
+    wait_on_limit: true
+    
+  - id: "claude-02h"
+    name: "Claude Haiku"
+    provider: "claude"
+    model: "haiku"
+    param_required: "-p"
+    param_continue: "-c"
+    param_output_json: "--output-format json"
+    param_ouput_stream: "--output-format stream-json --verbose --include-partial-messages"
+    param_yolo_mode: "--dangerously-skip-permissions"
+    # Error patterns
+    error_patterns:
+      time_limit: "5-hour limit reached ∙ resets"
+      window_timeout: "Time reach window"
+      api_error: "API error"
+    # Usage limits and reset times
+    usage_limit_pattern: "[0-9]{1,2}[ap]m"  # Extracts reset time like "1am", "5pm"
+    wait_on_limit: true

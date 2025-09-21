@@ -1,0 +1,26 @@
+# Ignore temporary and build files
+/tmp/
+/tmp/*
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.log
+logs/
+logs/*
+.env
+.vscode/
+.idea/
+.DS_Store
+*.swp
+*.swo
+# Ignore Python test cache
+.pytest_cache/
+# Ignore coverage reports
+htmlcov/
+.coverage
+# Ignore dist and build folders
+/dist/
+/build/
+# Ignore node_modules if present
+node_modules/

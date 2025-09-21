@@ -1,0 +1,5 @@
+# settings.yaml
+# Global configuration
+
+global:
+  timeout: "240m"

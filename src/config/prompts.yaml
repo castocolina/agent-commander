@@ -1,0 +1,89 @@
+# prompts.yaml
+# List of prompts, status, and execution metadata
+#
+# STRUCTURE:
+# - id: Unique identifier for the prompt
+# - name: Human-readable name for the prompt
+# - user_request: Original user problem description
+# - timeout: Prompt-specific timeout (overrides agent/global defaults)
+# - ready_to_go: Boolean - can execute without refining if true
+#
+# EDIT SECTION (refiner output):
+# - short_description: Brief problem summary from refiner
+# - improved_request: Enhanced version of user_request
+# - draft_prompt: Generated prompt for the selected agent
+# - execution_scope: "single" or "iterative" 
+# - agent_name: Selected agent name
+# - agent_id: Selected agent ID
+# - iteration_config: Configuration for iterative executions (if applicable)
+# - complete: Boolean - refiner process completion status
+#
+# EXECUTION SECTION:
+# - status: Current execution status ("pending", "running", "completed", "failed")
+# - first_execution_start: Timestamp of first execution attempt
+# - last_execution_end: Timestamp of last execution completion
+# - current_num: Current iteration number (for iterative executions)
+# - session_id: Claude session ID for continuity (iteration 2+ only)
+# - runs: Array of individual execution attempts with metadata
+
+prompts:
+  - id: "CQHGN"
+    name: "Dijkstra's Algorithm Applications"
+    user_request: "Explain three applications of Dijkstra in computer science."
+    timeout: "60m"
+    ready_to_go: false
+    edit:
+      short_description: ""
+      improved_request: ""
+      draft_prompt: ""
+      execution_scope: ""
+      agent_name: ""
+      agent_id: ""
+      iteration_config:
+        parent_folder: ""
+        pattern: ""
+        iteration_size: 0
+        replaces_by_x: []
+        discovery_mode: ""
+      complete: false
+    execution:
+      status: "pending"
+      first_execution_start: ""
+      last_execution_end: ""
+      current_num: 0
+      session_id: ""  # Claude session ID for continuity (iteration 2+)
+      runs:
+        - start: ""
+          end: ""
+          short_output_message: ""
+          command: ""
+  - id: "GEM01"
+    name: "Fast Gemini Test"
+    user_request: "Quick test with Gemini."
+    timeout: "5m"
+    ready_to_go: true
+    edit:
+      short_description: ""
+      improved_request: ""
+      draft_prompt: ""
+      execution_scope: ""
+      agent_name: ""
+      agent_id: ""
+      iteration_config:
+        parent_folder: ""
+        pattern: ""
+        iteration_size: 0
+        replaces_by_x: []
+        discovery_mode: ""
+      complete: false
+    execution:
+      status: "pending"
+      first_execution_start: ""
+      last_execution_end: ""
+      current_num: 0
+      session_id: ""  # Claude session ID for continuity (iteration 2+)
+      runs:
+        - start: ""
+          end: ""
+          short_output_message: ""
+          command: ""
